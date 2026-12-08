@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 1. Select the cross-compilation toolchain
+export CROSS_COMPILE=aarch64-linux-
+
+# 2. Clean previous build artifacts
+make clean
+
+# 3. Build from submitted sources
+make CROSS_COMPILE="$CROSS_COMPILE"
+
+# 4. Verify executable and shared library architectures
+file hello libmessage.so
+
+# 5. Inspect dynamic dependencies
+readelf -d hello
+readelf -d libmessage.so
+
+# 6. Inspect symbols
+readelf -s hello
+readelf -s libmessage.so
+
+# 7. Inspect runtime search paths (RPATH/RUNPATH)
+readelf -d hello | grep -E 'RPATH|RUNPATH' || true
+readelf -d libmessage.so | grep -E 'RPATH|RUNPATH' || true
